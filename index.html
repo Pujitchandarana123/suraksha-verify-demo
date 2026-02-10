@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SURAKSHA-VERIFY - Blockchain Welfare Verification System</title>
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --primary-dark: #0284c7;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f1f5f9;
+            --border: #cbd5e1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--border);
+            font-size: 0.95rem;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .mode-btn .icon {
+            font-size: 1.5rem;
+        }
+
+        /* Main Content Area */
+        .content {
+            display: none;
+        }
+
+        .content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--border);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--light);
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            color: var(--success);
+        }
+
+        /* Scheme Cards */
+        .schemes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .scheme-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scheme-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 40px rgba(56, 189, 248, 0.3);
+        }
+
+        .scheme-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .scheme-amount {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        .scheme-desc {
+            font-size: 0.9rem;
+            color: var(--border);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .scheme-eligibility {
+            display: inline-block;
+            padding: 8px 15px;
+            background: var(--success);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Application Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--light);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(56, 189, 248, 0.1);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Status Badge */
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-approved {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active .progress-step-circle {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+        }
+
+        .progress-step.completed .progress-step-circle {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .progress-step-label {
+            font-size: 0.85rem;
+            color: var(--border);
+        }
+
+        .progress-step.active .progress-step-label,
+        .progress-step.completed .progress-step-label {
+            color: var(--light);
+            font-weight: 600;
+        }
+
+        /* Fraud Alert */
+        .fraud-alert {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(168, 85, 247, 0.1));
+            border: 2px solid var(--danger);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .fraud-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .fraud-score-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .fraud-score-label {
+            font-size: 1rem;
+            color: var(--light);
+        }
+
+        /* Blockchain Verification */
+        .blockchain-verify {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(56, 189, 248, 0.1));
+            border: 2px solid var(--primary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .tx-hash {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            word-break: break-all;
+            margin: 10px 0;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+            transform: rotate(90deg);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Message */
+        .success-message {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(56, 189, 248, 0.1));
+            border: 2px solid var(--success);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        .success-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--success);
+            margin-bottom: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schemes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-selector {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        /* Hide scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔐 SURAKSHA-VERIFY</h1>
+            <p>Blockchain-Powered Welfare Verification System | Walchand Imagine Cup 2026 | PS2: Decentralized Beneficiary Verification</p>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="switchMode('beneficiary')" id="beneficiary-btn">
+                <span class="icon">📱</span>
+                <span>Beneficiary View<br><small style="opacity: 0.7;">Mobile App Interface</small></span>
+            </button>
+            <button class="mode-btn" onclick="switchMode('officer')" id="officer-btn">
+                <span class="icon">💼</span>
+                <span>Officer Dashboard<br><small style="opacity: 0.7;">Government Portal</small></span>
+            </button>
+            <button class="mode-btn" onclick="switchMode('blockchain')" id="blockchain-btn">
+                <span class="icon">⛓️</span>
+                <span>Blockchain Verification<br><small style="opacity: 0.7;">Live Transaction Demo</small></span>
+            </button>
+        </div>
+
+        <!-- Beneficiary View -->
+        <div id="beneficiary-view" class="content active">
+            <!-- User Profile Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Welcome, Sarita Oraon</div>
+                        <p style="color: var(--border); margin-top: 5px;">Aadhaar: ****-****-9012 | Phone: 9876543210</p>
+                    </div>
+                    <div class="status status-approved">VERIFIED</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--border);">District</div>
+                        <div style="font-weight: 600; margin-top: 5px;">Nashik, Maharashtra</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--border);">Annual Income</div>
+                        <div style="font-weight: 600; margin-top: 5px;">₹2,50,000</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--border);">Age</div>
+                        <div style="font-weight: 600; margin-top: 5px;">35 years</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--border);">Gender</div>
+                        <div style="font-weight: 600; margin-top: 5px;">Female</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Schemes -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Available Welfare Schemes</div>
+                    <div style="font-size: 0.9rem; color: var(--border);">2 schemes eligible</div>
+                </div>
+                <div class="schemes-grid">
+                    <div class="scheme-card" onclick="applyScheme('MGNREGA')">
+                        <div class="scheme-name">MGNREGA</div>
+                        <div class="scheme-amount">₹1,200/month</div>
+                        <div class="scheme-desc">100 days guaranteed employment scheme. Provides wage employment to rural households.</div>
+                        <div class="scheme-eligibility">✓ ELIGIBLE</div>
+                    </div>
+                    <div class="scheme-card" onclick="applyScheme('Ladki Bahan')">
+                        <div class="scheme-name">Ladki Bahan Yojana</div>
+                        <div class="scheme-amount">₹1,500/month</div>
+                        <div class="scheme-desc">Monthly financial assistance for women aged 21-65 years in Maharashtra.</div>
+                        <div class="scheme-eligibility">✓ ELIGIBLE</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Application Status -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">My Applications</div>
+                </div>
+                <div class="progress-container">
+                    <div style="font-weight: 600; margin-bottom: 15px;">Ladki Bahan Yojana - Application #5847293</div>
+                    <div class="progress-steps">
+                        <div class="progress-step completed">
+                            <div class="progress-step-circle">✓</div>
+                            <div class="progress-step-label">Submitted</div>
+                        </div>
+                        <div class="progress-step completed">
+                            <div class="progress-step-circle">✓</div>
+                            <div class="progress-step-label">AI Verified</div>
+                        </div>
+                        <div class="progress-step active">
+                            <div class="progress-step-circle">3</div>
+                            <div class="progress-step-label">Approved</div>
+                        </div>
+                        <div class="progress-step">
+                            <div class="progress-step-circle">4</div>
+                            <div class="progress-step-label">Payment</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="blockchain-verify">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                        <span style="font-size: 1.5rem;">⛓️</span>
+                        <strong>Blockchain Verified</strong>
+                    </div>
+                    <div style="font-size: 0.9rem; color: var(--border); margin-bottom: 10px;">Your approval is permanently recorded on Polygon Mumbai blockchain</div>
+                    <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 5px;">Transaction Hash:</div>
+                    <div class="tx-hash">0x7f8a9b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v</div>
+                    <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="verifyOnBlockchain('0x7f8a9b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r9s0t1u2v')">
+                        🔍 Verify on Polygonscan Mumbai
+                    </button>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Payment History</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Scheme</th>
+                                <th>Amount</th>
+                                <th>Bank UTR</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Feb 01, 2026</td>
+                                <td>Ladki Bahan Yojana</td>
+                                <td>₹1,500</td>
+                                <td>UTR123456789</td>
+                                <td><span class="status status-approved">COMPLETED</span></td>
+                            </tr>
+                            <tr>
+                                <td>Jan 01, 2026</td>
+                                <td>Ladki Bahan Yojana</td>
+                                <td>₹1,500</td>
+                                <td>UTR987654321</td>
+                                <td><span class="status status-approved">COMPLETED</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Officer Dashboard View -->
+        <div id="officer-view" class="content">
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Applications Today</div>
+                    <div class="stat-value">247</div>
+                    <div class="stat-change">↑ 12% from yesterday</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending Approvals</div>
+                    <div class="stat-value">18</div>
+                    <div class="stat-change" style="color: var(--warning);">⏱ Requires attention</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Fraud Alerts</div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-change" style="color: var(--danger);">⚠️ High priority</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Approved This Month</div>
+                    <div class="stat-value">1,847</div>
+                    <div class="stat-change">↑ 23% from last month</div>
+                </div>
+            </div>
+
+            <!-- Fraud Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⚠️ Fraud Detection Alerts</div>
+                    <div style="background: var(--danger); padding: 5px 12px; border-radius: 15px; font-size: 0.85rem; font-weight: 600;">3 High Risk</div>
+                </div>
+                <div class="fraud-alert">
+                    <div class="fraud-score">
+                        <div class="fraud-score-value">85%</div>
+                        <div>
+                            <div class="fraud-score-label">Fraud Risk Score</div>
+                            <div style="font-size: 1.1rem; font-weight: 600; color: var(--danger);">HIGH RISK - Manual Review Required</div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 10px;"><strong>Application #5847295</strong> - Suresh Kumar</div>
+                    <div style="font-size: 0.9rem; color: var(--border); margin-bottom: 15px;">
+                        <div style="margin-bottom: 5px;">🔴 Duplicate Aadhaar number detected (3 matches)</div>
+                        <div style="margin-bottom: 5px;">🔴 Income mismatch with tax records (Claimed: ₹2.8L, Tax: ₹5.2L)</div>
+                        <div style="margin-bottom: 5px;">🔴 Same photo found in 2 other applications</div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-danger" onclick="reviewApplication(5847295, 'reject')">❌ Reject</button>
+                        <button class="btn btn-secondary" onclick="reviewApplication(5847295, 'manual')">🔍 Manual Review</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Applications -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Pending Applications</div>
+                    <input type="text" placeholder="Search by Aadhaar, Name, or Phone..." class="form-input" style="max-width: 300px;">
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>App ID</th>
+                                <th>Beneficiary</th>
+                                <th>Scheme</th>
+                                <th>Fraud Score</th>
+                                <th>Applied Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#5847293</td>
+                                <td>
+                                    <div style="font-weight: 600;">Sarita Oraon</div>
+                                    <div style="font-size: 0.85rem; color: var(--border);">****-****-9012</div>
+                                </td>
+                                <td>Ladki Bahan Yojana</td>
+                                <td><span class="status status-approved">8% (LOW)</span></td>
+                                <td>Feb 10, 2026</td>
+                                <td>
+                                    <button class="btn btn-success" style="padding: 8px 15px; font-size: 0.85rem;" onclick="approveApplication(5847293)">✓ Approve</button>
+                                    <button class="btn btn-danger" style="padding: 8px 15px; font-size: 0.85rem; margin-left: 5px;" onclick="rejectApplication(5847293)">✗ Reject</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#5847294</td>
+                                <td>
+                                    <div style="font-weight: 600;">Rahul Sharma</div>
+                                    <div style="font-size: 0.85rem; color: var(--border);">****-****-0123</div>
+                                </td>
+                                <td>MGNREGA</td>
+                                <td><span class="status status-approved">12% (LOW)</span></td>
+                                <td>Feb 10, 2026</td>
+                                <td>
+                                    <button class="btn btn-success" style="padding: 8px 15px; font-size: 0.85rem;" onclick="approveApplication(5847294)">✓ Approve</button>
+                                    <button class="btn btn-danger" style="padding: 8px 15px; font-size: 0.85rem; margin-left: 5px;" onclick="rejectApplication(5847294)">✗ Reject</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#5847296</td>
+                                <td>
+                                    <div style="font-weight: 600;">Anita Devi</div>
+                                    <div style="font-size: 0.85rem; color: var(--border);">****-****-1234</div>
+                                </td>
+                                <td>Ladki Bahan Yojana</td>
+                                <td><span class="status status-approved">5% (LOW)</span></td>
+                                <td>Feb 10, 2026</td>
+                                <td>
+                                    <button class="btn btn-success" style="padding: 8px 15px; font-size: 0.85rem;" onclick="approveApplication(5847296)">✓ Approve</button>
+                                    <button class="btn btn-danger" style="padding: 8px 15px; font-size: 0.85rem; margin-left: 5px;" onclick="rejectApplication(5847296)">✗ Reject</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Approved Applications -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Recently Approved Applications</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>App ID</th>
+                                <th>Beneficiary</th>
+                                <th>Scheme</th>
+                                <th>Amount</th>
+                                <th>Blockchain TX</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#5847291</td>
+                                <td>Priya Singh</td>
+                                <td>Ladki Bahan Yojana</td>
+                                <td>₹1,500</td>
+                                <td>
+                                    <div class="tx-hash" style="font-size: 0.75rem; padding: 5px; cursor: pointer;" onclick="verifyOnBlockchain('0x8g9b0c4e5f7g')">
+                                        0x8g9b0c4e5f7g...
+                                    </div>
+                                </td>
+                                <td><span class="status status-approved">PAYMENT SENT</span></td>
+                            </tr>
+                            <tr>
+                                <td>#5847292</td>
+                                <td>Vijay Patil</td>
+                                <td>MGNREGA</td>
+                                <td>₹1,200</td>
+                                <td>
+                                    <div class="tx-hash" style="font-size: 0.75rem; padding: 5px; cursor: pointer;" onclick="verifyOnBlockchain('0x9h0c1e5f7g8h')">
+                                        0x9h0c1e5f7g8h...
+                                    </div>
+                                </td>
+                                <td><span class="status status-approved">PAYMENT SENT</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blockchain Verification View -->
+        <div id="blockchain-view" class="content">
+            <!-- Live Blockchain Demo -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⛓️ Live Blockchain Transaction Demo</div>
+                    <div style="background: var(--success); padding: 5px 12px; border-radius: 15px; font-size: 0.85rem; font-weight: 600;">Polygon Mumbai Testnet</div>
+                </div>
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(56, 189, 248, 0.1); border-radius: 8px; border: 1px solid var(--primary);">
+                    <div style="font-size: 0.9rem; color: var(--border); line-height: 1.6;">
+                        This demo shows how approval decisions are permanently recorded on the Polygon blockchain.
+                        Click "Record New Approval" to simulate a real blockchain transaction on Mumbai Testnet (completely FREE).
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Beneficiary ID</label>
+                    <input type="text" class="form-input" id="bc-beneficiary-id" value="5847293" placeholder="Enter beneficiary ID">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Aadhaar (Hashed for Privacy)</label>
+                    <input type="text" class="form-input" id="bc-aadhaar-hash" value="0x8f9a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6p7q8r" placeholder="Aadhaar hash">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Scheme Name</label>
+                    <select class="form-input" id="bc-scheme-name">
+                        <option value="Ladki Bahan Yojana">Ladki Bahan Yojana</option>
+                        <option value="MGNREGA">MGNREGA</option>
+                        <option value="PDS">Public Distribution System (PDS)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Monthly Amount (₹)</label>
+                    <input type="number" class="form-input" id="bc-amount" value="1500" placeholder="Enter amount">
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 15px;" onclick="recordBlockchainTransaction()">
+                    <span id="bc-btn-text">🔗 Record New Approval on Blockchain</span>
+                    <span id="bc-btn-loading" style="display: none;" class="loading"></span>
+                </button>
+
+                <div id="bc-result" style="display: none; margin-top: 20px;"></div>
+            </div>
+
+            <!-- Smart Contract Info -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📜 Smart Contract Details</div>
+                </div>
+                <div style="line-height: 1.8;">
+                    <div style="display: grid; grid-template-columns: 200px 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div style="font-weight: 600; color: var(--primary);">Network:</div>
+                        <div>Polygon Mumbai Testnet</div>
+                        
+                        <div style="font-weight: 600; color: var(--primary);">Contract Address:</div>
+                        <div class="tx-hash" style="margin: 0;">0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb1</div>
+                        
+                        <div style="font-weight: 600; color: var(--primary);">Language:</div>
+                        <div>Solidity 0.8.0</div>
+                        
+                        <div style="font-weight: 600; color: var(--primary);">Gas Cost:</div>
+                        <div>FREE on Mumbai Testnet (₹0.00)</div>
+                        
+                        <div style="font-weight: 600; color: var(--primary);">Transaction Speed:</div>
+                        <div>2-5 seconds confirmation</div>
+                        
+                        <div style="font-weight: 600; color: var(--primary);">Features:</div>
+                        <div>
+                            ✓ Immutable record storage<br>
+                            ✓ Automated eligibility verification<br>
+                            ✓ Transparent audit trail<br>
+                            ✓ Tamper-proof approvals
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How Blockchain Prevents Fraud -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🛡️ How Blockchain Prevents Fraud & Corruption</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="padding: 20px; background: rgba(34, 197, 94, 0.1); border-radius: 10px; border: 1px solid var(--success);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🔒</div>
+                        <div style="font-weight: 600; margin-bottom: 5px;">Immutable Records</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Once recorded, approvals cannot be deleted or modified by anyone</div>
+                    </div>
+                    <div style="padding: 20px; background: rgba(56, 189, 248, 0.1); border-radius: 10px; border: 1px solid var(--primary);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">👁️</div>
+                        <div style="font-weight: 600; margin-bottom: 5px;">Complete Transparency</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Anyone can verify transactions using Polygonscan block explorer</div>
+                    </div>
+                    <div style="padding: 20px; background: rgba(168, 85, 247, 0.1); border-radius: 10px; border: 1px solid #a855f7;">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🔐</div>
+                        <div style="font-weight: 600; margin-bottom: 5px;">Digital Signatures</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Officers can't deny approvals - cryptographic proof exists</div>
+                    </div>
+                    <div style="padding: 20px; background: rgba(245, 158, 11, 0.1); border-radius: 10px; border: 1px solid var(--warning);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+                        <div style="font-weight: 600; margin-bottom: 5px;">Complete Audit Trail</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Every action timestamped and permanently recorded</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technology Stack -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">💻 Complete Technology Stack</div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: var(--primary); margin-bottom: 5px;">Frontend</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">React Native (Mobile)</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">React.js (Web)</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: var(--success); margin-bottom: 5px;">Backend</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Node.js + Express</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">REST APIs</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: var(--warning); margin-bottom: 5px;">Database</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">MySQL (Personal Data)</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Encrypted Storage</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: #a855f7; margin-bottom: 5px;">Blockchain</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Polygon Mumbai</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Solidity Smart Contracts</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: #ef4444; margin-bottom: 5px;">AI/ML</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Python + scikit-learn</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">Fraud Detection Models</div>
+                    </div>
+                    <div style="padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 8px;">
+                        <div style="font-weight: 600; color: var(--primary); margin-bottom: 5px;">External APIs</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">UIDAI (Aadhaar)</div>
+                        <div style="font-size: 0.9rem; color: var(--border);">NPCI (Bank)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Modal -->
+        <div id="application-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Apply for <span id="modal-scheme-name"></span></div>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div id="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mode Switching
+        function switchMode(mode) {
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(mode + '-btn').classList.add('active');
+            
+            // Update content
+            document.querySelectorAll('.content').forEach(content => content.classList.remove('active'));
+            document.getElementById(mode + '-view').classList.add('active');
+        }
+
+        // Apply for Scheme
+        function applyScheme(schemeName) {
+            const modal = document.getElementById('application-modal');
+            const schemeNameEl = document.getElementById('modal-scheme-name');
+            const modalBody = document.getElementById('modal-body');
+            
+            schemeNameEl.textContent = schemeName;
+            
+            const amount = schemeName === 'MGNREGA' ? '1,200' : '1,500';
+            
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(56, 189, 248, 0.1); border-radius: 8px; border: 1px solid var(--primary);">
+                    <div style="font-size: 1.3rem; font-weight: 600; color: var(--success);">Monthly Benefit: ₹${amount}</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" value="Sarita Oraon" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Aadhaar Number</label>
+                    <input type="text" class="form-input" value="****-****-9012" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-input" value="9876543210" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Annual Income</label>
+                    <input type="text" class="form-input" value="₹2,50,000" readonly>
+                </div>
+                
+                <div style="margin: 20px 0; padding: 15px; background: rgba(34, 197, 94, 0.1); border-radius: 8px; border: 1px solid var(--success);">
+                    <div style="font-weight: 600; margin-bottom: 10px;">✓ Eligibility Confirmed</div>
+                    <div style="font-size: 0.9rem; color: var(--border);">
+                        Your details have been verified with Aadhaar database. You are eligible for this scheme.
+                    </div>
+                </div>
+                
+                <div style="margin: 20px 0; padding: 15px; background: rgba(56, 189, 248, 0.1); border-radius: 8px; border: 1px solid var(--primary);">
+                    <div style="font-weight: 600; margin-bottom: 10px;">🔐 What happens next?</div>
+                    <div style="font-size: 0.9rem; color: var(--border); line-height: 1.6;">
+                        1. AI fraud detection checks your application (2 seconds)<br>
+                        2. Government officer reviews application (1-2 days)<br>
+                        3. Approval recorded on blockchain permanently<br>
+                        4. Payment sent directly to your Aadhaar-linked bank account
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 15px;" onclick="submitApplication('${schemeName}')">
+                    Submit Application
+                </button>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        // Submit Application
+        function submitApplication(schemeName) {
+            const modalBody = document.getElementById('modal-body');
+            
+            // Show loading
+            modalBody.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div class="loading" style="width: 50px; height: 50px; border-width: 5px; margin: 0 auto 20px;"></div>
+                    <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 10px;">Processing Application...</div>
+                    <div style="color: var(--border);">
+                        <div style="margin-bottom: 5px;">✓ Verifying with Aadhaar database...</div>
+                        <div style="margin-bottom: 5px;">✓ Running AI fraud detection...</div>
+                        <div style="margin-bottom: 5px;">✓ Recording on blockchain...</div>
+                    </div>
+                </div>
+            `;
+            
+            // Simulate processing
+            setTimeout(() => {
+                const txHash = '0x' + Math.random().toString(16).substr(2, 40);
+                
+                modalBody.innerHTML = `
+                    <div class="success-message">
+                        <div class="success-icon">✓</div>
+                        <div class="success-title">Application Submitted Successfully!</div>
+                        <div style="color: var(--border); margin: 15px 0;">
+                            Your application has been approved and recorded on the blockchain.
+                        </div>
+                        
+                        <div style="margin: 20px 0; padding: 15px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; border: 1px solid #a855f7; text-align: left;">
+                            <div style="font-weight: 600; margin-bottom: 10px;">📊 AI Fraud Analysis</div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span>Fraud Score:</span>
+                                <span style="color: var(--success); font-weight: 600;">8% (LOW RISK)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Recommendation:</span>
+                                <span style="color: var(--success); font-weight: 600;">APPROVED</span>
+                            </div>
+                        </div>
+                        
+                        <div class="blockchain-verify" style="margin-top: 20px; text-align: left;">
+                            <div style="font-weight: 600; margin-bottom: 10px;">⛓️ Blockchain Transaction</div>
+                            <div class="tx-hash">${txHash}</div>
+                            <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" onclick="verifyOnBlockchain('${txHash}')">
+                                🔍 Verify on Polygonscan
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="closeModal()">
+                        Close
+                    </button>
+                `;
+            }, 3000);
+        }
+
+        // Close Modal
+        function closeModal() {
+            document.getElementById('application-modal').classList.remove('active');
+        }
+
+        // Verify on Blockchain
+        function verifyOnBlockchain(txHash) {
+            const url = `https://mumbai.polygonscan.com/tx/${txHash}`;
+            window.open(url, '_blank');
+        }
+
+        // Approve Application (Officer)
+        function approveApplication(appId) {
+            if (confirm(`Approve application #${appId}?\n\nThis will:\n• Record approval on Polygon blockchain\n• Trigger payment processing\n• Send notification to beneficiary`)) {
+                alert(`✓ Application #${appId} approved successfully!\n\nBlockchain TX: 0x${Math.random().toString(16).substr(2, 40)}\n\nPayment will be processed within 24 hours.`);
+            }
+        }
+
+        // Reject Application (Officer)
+        function rejectApplication(appId) {
+            const reason = prompt(`Reject application #${appId}?\n\nPlease provide reason for rejection:`);
+            if (reason) {
+                alert(`✗ Application #${appId} rejected.\n\nReason: ${reason}\n\nBeneficiary will be notified.`);
+            }
+        }
+
+        // Review Application (Fraud Alert)
+        function reviewApplication(appId, action) {
+            if (action === 'reject') {
+                rejectApplication(appId);
+            } else {
+                alert(`Application #${appId} flagged for manual review.\n\nPlease verify:\n• Aadhaar authenticity with UIDAI\n• Income documents\n• Photo identity\n\nContact beneficiary if needed.`);
+            }
+        }
+
+        // Record Blockchain Transaction
+        function recordBlockchainTransaction() {
+            const beneficiaryId = document.getElementById('bc-beneficiary-id').value;
+            const aadhaarHash = document.getElementById('bc-aadhaar-hash').value;
+            const schemeName = document.getElementById('bc-scheme-name').value;
+            const amount = document.getElementById('bc-amount').value;
+            
+            if (!beneficiaryId || !aadhaarHash || !amount) {
+                alert('Please fill all fields!');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('bc-btn-text').style.display = 'none';
+            document.getElementById('bc-btn-loading').style.display = 'inline-block';
+            
+            // Simulate blockchain transaction
+            setTimeout(() => {
+                const txHash = '0x' + Math.random().toString(16).substr(2, 40);
+                const blockNumber = Math.floor(Math.random() * 1000000) + 12000000;
+                const timestamp = new Date().toLocaleString();
+                
+                document.getElementById('bc-btn-text').style.display = 'inline';
+                document.getElementById('bc-btn-loading').style.display = 'none';
+                
+                const resultDiv = document.getElementById('bc-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        <div class="success-icon">✓</div>
+                        <div class="success-title">Transaction Recorded Successfully!</div>
+                        <div style="color: var(--border); margin-bottom: 20px;">
+                            Approval has been permanently recorded on Polygon Mumbai blockchain
+                        </div>
+                        
+                        <div style="text-align: left; background: rgba(139, 92, 246, 0.1); padding: 20px; border-radius: 10px; border: 1px solid #a855f7;">
+                            <div style="display: grid; grid-template-columns: 180px 1fr; gap: 10px; font-size: 0.9rem;">
+                                <div style="font-weight: 600; color: var(--primary);">Transaction Hash:</div>
+                                <div class="tx-hash" style="margin: 0; cursor: pointer;" onclick="verifyOnBlockchain('${txHash}')">${txHash}</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Block Number:</div>
+                                <div>${blockNumber}</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Timestamp:</div>
+                                <div>${timestamp}</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Network:</div>
+                                <div>Polygon Mumbai Testnet</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Gas Fee:</div>
+                                <div>₹0.00 (FREE on testnet)</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Beneficiary ID:</div>
+                                <div>${beneficiaryId}</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Scheme:</div>
+                                <div>${schemeName}</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Amount:</div>
+                                <div>₹${amount}/month</div>
+                                
+                                <div style="font-weight: 600; color: var(--primary);">Status:</div>
+                                <div><span class="status status-approved">CONFIRMED</span></div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-secondary" style="width: 100%; margin-top: 20px;" onclick="verifyOnBlockchain('${txHash}')">
+                            🔍 View on Polygonscan Mumbai Explorer
+                        </button>
+                    </div>
+                `;
+            }, 2500);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('application-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
+
